@@ -1,134 +1,128 @@
 import { useDrishtiStore } from '../store/useDrishtiStore';
 
+let judgeTimerId: ReturnType<typeof setInterval> | null = null;
+
 export const JUDGE_DEMO_STEPS = [
   {
     stepIndex: 0,
-    title: 'Fleet Activation & GIS Overview',
-    description: '50 Buses equipped with onboard AI cameras actively scanning Jaipur urban corridors.',
-    pageToNavigate: 'command-center',
-    durationSeconds: 5
+    title: 'SCENE 1: City-Wide Bus Fleet (260 Units)',
+    description: 'Operating 260 public transport buses across Jaipur as mobile urban sensing units.',
+    pageToNavigate: 'command-center'
   },
   {
     stepIndex: 1,
-    title: 'Mobile Sensing Telemetry Active',
-    description: 'Buses transmit real-time telemetry, location, and speed while saving 82% cloud bandwidth.',
-    pageToNavigate: 'command-center',
-    durationSeconds: 5
+    title: 'SCENE 2: Live Bus Onboard Edge AI',
+    description: 'Inspecting DRS-104 front camera running local YOLOv8 & OCR inference @ 18.4 FPS.',
+    pageToNavigate: 'edge-ai'
   },
   {
     stepIndex: 2,
-    title: 'Edge AI Vision Engine Stream',
-    description: 'Onboard Edge AI running localized object classification at 18 FPS.',
-    pageToNavigate: 'edge-ai',
-    durationSeconds: 6
+    title: 'SCENE 3: Pothole Defect AI Detection',
+    description: 'Bus DRS-104 detects a 14cm deep pothole on MI Road @ 96.4% confidence.',
+    pageToNavigate: 'road-intel',
+    action: () => useDrishtiStore.getState().triggerPotholeSimulation()
   },
   {
     stepIndex: 3,
-    title: 'Road Hazard Detected',
-    description: 'Computer vision identifies severe Pothole on Tonk Road with 94.2% confidence.',
-    pageToNavigate: 'edge-ai',
-    durationSeconds: 6
+    title: 'SCENE 4: Multi-Bus Event Fusion',
+    description: '6th Bus (DRS-204) verifies the same GPS location. DRISHTI fuses observations into ONE urban event.',
+    pageToNavigate: 'fusion-center',
+    action: () => useDrishtiStore.getState().triggerMultiBusConfirmationSimulation()
   },
   {
     stepIndex: 4,
-    title: 'Road Intelligence Triage',
-    description: 'Defect automatically logged to Municipal Repair Priority Matrix.',
-    pageToNavigate: 'road-intel',
-    durationSeconds: 6
+    title: 'SCENE 5: Urban Digital Memory',
+    description: 'Historical lifecycle tracking showing defect progression from detection to verification.',
+    pageToNavigate: 'fusion-center'
   },
   {
     stepIndex: 5,
-    title: 'Traffic Density & Congestion Heatmap',
-    description: 'Vehicle classification and speed monitoring highlight bottleneck near Sindhi Camp.',
-    pageToNavigate: 'traffic-intel',
-    durationSeconds: 6
+    title: 'SCENE 6: Infrastructure Intelligence',
+    description: 'Tracking damaged dividers, missing signs, and 5-stage municipal resolution workflow.',
+    pageToNavigate: 'infra-intel'
   },
   {
     stepIndex: 6,
-    title: 'Pedestrian Safety Monitoring',
-    description: 'School zone vulnerable pedestrian proximity alert flagged on Ajmer Road.',
-    pageToNavigate: 'pedestrian-safety',
-    durationSeconds: 6
+    title: 'SCENE 7: Traffic Congestion Bottleneck',
+    description: 'Simulating gridlock at Sindhi Camp junction. Heatmap & flow density update.',
+    pageToNavigate: 'traffic-intel',
+    action: () => useDrishtiStore.getState().triggerCongestionSimulation()
   },
   {
     stepIndex: 7,
-    title: '🚨 CRITICAL HIT-AND-RUN INCIDENT',
-    description: 'Bus BUS-042 captures high-speed collision on MI Road. Emergency trigger activated.',
-    pageToNavigate: 'command-center',
-    durationSeconds: 8
+    title: 'SCENE 8: Route Intelligence & Delays',
+    description: 'Predicting corridor delays (+13 min on Route 14) and recommending dynamic diversion.',
+    pageToNavigate: 'route-intel'
   },
   {
     stepIndex: 8,
-    title: 'Edge License Plate OCR Extraction',
-    description: 'High-speed OCR isolates registration: RJ14 AB 7281 @ 94.6% confidence.',
-    pageToNavigate: 'edge-ai',
-    durationSeconds: 8
+    title: 'SCENE 9: Vulnerable Pedestrian Safety',
+    description: 'School zone student group crossing alert on Ajmer Road near St. Xavier School.',
+    pageToNavigate: 'safety-incidents',
+    action: () => useDrishtiStore.getState().triggerPedestrianRiskSimulation()
   },
   {
     stepIndex: 9,
-    title: 'Central Command Pursuit Tracking',
-    description: 'Vehicle GPS pursuit vector plotted on GIS Command Center map.',
+    title: 'SCENE 10: Critical Hit-and-Run Incident',
+    description: 'Bus DRS-104 witnesses vehicle collision, extracts target plate RJ14 AB 7281 via OCR.',
     pageToNavigate: 'command-center',
-    durationSeconds: 8
+    action: () => useDrishtiStore.getState().triggerHitAndRunDemo()
   },
   {
     stepIndex: 10,
-    title: 'Evidence Dossier Verification',
-    description: 'Captured visual evidence (Red Muscle Car) locked for law enforcement dispatch.',
-    pageToNavigate: 'command-center',
-    durationSeconds: 8
+    title: 'SCENE 11: SHA-256 Evidentiary Repository',
+    description: 'Searching evidence audit trail with high-resolution image crops & GPS integrity.',
+    pageToNavigate: 'evidence-center'
   },
   {
     stepIndex: 11,
-    title: 'Urban Analytics Telemetry Update',
-    description: 'Real-time charts update incident counts, vehicle distributions, and edge savings.',
-    pageToNavigate: 'analytics',
-    durationSeconds: 7
-  },
-  {
-    stepIndex: 12,
-    title: 'Automated Municipal Report Generation',
-    description: 'Complete PDF/CSV incident and road status report ready for download.',
-    pageToNavigate: 'reports',
-    durationSeconds: 7
+    title: 'SCENE 12: Unified Command Operations',
+    description: 'Every Bus. Every Road. One Intelligent City. (BEL • SIH 2026 PS ID 26124)',
+    pageToNavigate: 'command-center'
   }
 ];
 
-let demoTimer: ReturnType<typeof setTimeout> | null = null;
-
-export const startAutomatedJudgeDemo = () => {
-  stopAutomatedJudgeDemo();
-  const store = useDrishtiStore.getState();
-  store.startJudgeDemo();
+export const initJudgeDemoRunner = () => {
+  if (judgeTimerId) clearInterval(judgeTimerId);
 
   let currentStep = 0;
+  const store = useDrishtiStore.getState();
+  store.setJudgeDemoStep(0);
 
-  const executeStep = () => {
-    if (currentStep >= JUDGE_DEMO_STEPS.length) {
-      stopAutomatedJudgeDemo();
+  const firstStep = JUDGE_DEMO_STEPS[0];
+  store.setActiveTab(firstStep.pageToNavigate);
+
+  judgeTimerId = setInterval(() => {
+    currentStep++;
+    const state = useDrishtiStore.getState();
+
+    if (!state.isJudgeDemoActive || currentStep >= JUDGE_DEMO_STEPS.length) {
+      stopJudgeDemoRunner();
+      state.stopJudgeDemo();
       return;
     }
 
     const step = JUDGE_DEMO_STEPS[currentStep];
-    const s = useDrishtiStore.getState();
-    s.setJudgeDemoStep(step.stepIndex);
-    s.setActiveTab(step.pageToNavigate);
+    state.setJudgeDemoStep(currentStep);
+    state.setActiveTab(step.pageToNavigate);
 
-    // Special trigger actions during specific steps
-    if (step.stepIndex === 7) {
-      s.triggerHitAndRunDemo();
+    if (step.action) {
+      step.action();
     }
+  }, 6500);
+};
 
-    currentStep++;
-    demoTimer = setTimeout(executeStep, step.durationSeconds * 1000);
-  };
+export const stopJudgeDemoRunner = () => {
+  if (judgeTimerId) {
+    clearInterval(judgeTimerId);
+    judgeTimerId = null;
+  }
+};
 
-  executeStep();
+export const startAutomatedJudgeDemo = () => {
+  useDrishtiStore.getState().startJudgeDemo();
 };
 
 export const stopAutomatedJudgeDemo = () => {
-  if (demoTimer) clearTimeout(demoTimer);
-  demoTimer = null;
-  const store = useDrishtiStore.getState();
-  store.stopJudgeDemo();
+  useDrishtiStore.getState().stopJudgeDemo();
 };

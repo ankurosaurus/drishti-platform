@@ -2,9 +2,8 @@ import React, { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { useDrishtiStore } from '../store/useDrishtiStore';
-import { Bus, Incident, RoadDefect } from '../types';
+import { Bus, Incident, RoadDefect, MultiBusFusedEvent } from '../types';
 
-// Custom Leaflet Icons using SVG strings
 const createCustomIcon = (color: string, label: string, isPulsing = false) => {
   return L.divIcon({
     className: 'custom-map-marker',
@@ -24,10 +23,10 @@ const createCustomIcon = (color: string, label: string, isPulsing = false) => {
 const busIcon = createCustomIcon('#2563EB', '🚌');
 const criticalIncidentIcon = createCustomIcon('#C81B1C', '🚨', true);
 const defectIcon = createCustomIcon('#F59E0B', '⚠️');
+const fusedIcon = createCustomIcon('#C81B1C', '🤝', true);
 const trafficIcon = createCustomIcon('#EA580C', '🚗');
 const pedestrianIcon = createCustomIcon('#8B5CF6', '🚸');
 
-// Helper to re-center map dynamically
 const MapRecenter = ({ lat, lng }: { lat: number; lng: number }) => {
   const map = useMap();
   useEffect(() => {
@@ -48,20 +47,24 @@ export const LiveMap: React.FC<LiveMapProps> = ({ height = 'h-[540px]', focusLoc
     roadDefects, 
     trafficHotspots, 
     pedestrianZones, 
-    selectedBus, 
+    roadSegments,
+    fusedEvents,
     selectedIncident,
     selectBus, 
     selectIncident,
-    triggerHitAndRunDemo,
-    filterSeverity,
-    filterType
+    selectFusedEvent,
+    layerBusFleet,
+    layerRoadDefects,
+    layerCongestion,
+    layerSafetyEvents,
+    layerRoadHealth,
+    toggleLayer
   } = useDrishtiStore();
 
   const mapCenter: [number, number] = focusLocation 
     ? [focusLocation.lat, focusLocation.lng]
     : [26.9124, 75.7873]; // Jaipur City Center
 
-  // Pursuit Vector for Hit-and-Run (MI Road to Ajmer Gate)
   const pursuitPolyline: [number, number][] = [
     [26.9142, 75.8120],
     [26.9160, 75.8140],
@@ -70,32 +73,62 @@ export const LiveMap: React.FC<LiveMapProps> = ({ height = 'h-[540px]', focusLoc
   ];
 
   return (
-    <div className={`relative w-full ${height} rounded-xl overflow-hidden border border-command-border shadow-2xl bg-command-card`}>
-      {/* Map Header Overlay */}
-      <div className="absolute top-3 left-3 z-[1000] bg-command-card/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-command-border flex items-center gap-3">
-        <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
+    <div className={`relative w-full ${height} rounded-xl overflow-hidden border border-[#1E293B] shadow-2xl bg-[#090D16]`}>
+      
+      {/* Map Layer Controls Overlay */}
+      <div className="absolute top-3 left-3 z-[1000] bg-[#0F172A]/90 backdrop-blur-md px-3 py-2 rounded-lg border border-[#1E293B] space-y-1 text-xs">
+        <div className="flex items-center gap-2 text-slate-300 font-mono text-[11px] font-bold border-b border-[#1E293B] pb-1">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>LIVE GIS MATRIX — JAIPUR URBAN SENSING</span>
+          <span>GIS MAP LAYERS</span>
         </div>
-        <div className="h-4 w-px bg-command-border"></div>
-        <span className="text-[11px] font-mono text-slate-400">CartoDB Dark Matter GIS</span>
+        <div className="flex flex-wrap gap-2 pt-1 font-mono text-[10px]">
+          <button 
+            onClick={() => toggleLayer('fleet')} 
+            className={`px-2 py-0.5 rounded border transition ${layerBusFleet ? 'bg-blue-600 border-blue-400 text-white font-bold' : 'bg-slate-800 border-slate-700 text-slate-400'}`}
+          >
+            🚌 Fleet (247)
+          </button>
+          <button 
+            onClick={() => toggleLayer('defects')} 
+            className={`px-2 py-0.5 rounded border transition ${layerRoadDefects ? 'bg-amber-600 border-amber-400 text-white font-bold' : 'bg-slate-800 border-slate-700 text-slate-400'}`}
+          >
+            ⚠️ Hazards
+          </button>
+          <button 
+            onClick={() => toggleLayer('roadHealth')} 
+            className={`px-2 py-0.5 rounded border transition ${layerRoadHealth ? 'bg-emerald-600 border-emerald-400 text-white font-bold' : 'bg-slate-800 border-slate-700 text-slate-400'}`}
+          >
+            📊 Road Health
+          </button>
+          <button 
+            onClick={() => toggleLayer('congestion')} 
+            className={`px-2 py-0.5 rounded border transition ${layerCongestion ? 'bg-orange-600 border-orange-400 text-white font-bold' : 'bg-slate-800 border-slate-700 text-slate-400'}`}
+          >
+            🚗 Congestion
+          </button>
+          <button 
+            onClick={() => toggleLayer('safety')} 
+            className={`px-2 py-0.5 rounded border transition ${layerSafetyEvents ? 'bg-purple-600 border-purple-400 text-white font-bold' : 'bg-slate-800 border-slate-700 text-slate-400'}`}
+          >
+            🚸 Pedestrians
+          </button>
+        </div>
       </div>
 
       {/* Map Legend */}
-      <div className="absolute bottom-3 left-3 z-[1000] bg-command-card/90 backdrop-blur-md p-2.5 rounded-lg border border-command-border flex items-center gap-4 text-xs font-mono text-slate-300">
-        <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Bus (50)</div>
-        <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span> Hit & Run</div>
+      <div className="absolute bottom-3 left-3 z-[1000] bg-[#0F172A]/90 backdrop-blur-md p-2 rounded-lg border border-[#1E293B] flex items-center gap-3 text-xs font-mono text-slate-300">
+        <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Bus (247)</div>
+        <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span> Multi-Bus Fusion</div>
         <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Defect</div>
-        <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Pedestrian</div>
+        <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> School Zone</div>
       </div>
 
       <MapContainer
         center={mapCenter}
         zoom={13}
         scrollWheelZoom={true}
-        style={{ width: '100%', height: '100%', backgroundColor: '#060A12' }}
+        style={{ width: '100%', height: '100%', backgroundColor: '#090D16' }}
       >
-        {/* CartoDB Dark Matter Tile Layer */}
         <TileLayer
           attribution='&copy; <a href="https://carto.com/">CARTO</a> &copy; OpenStreetMap'
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
@@ -104,15 +137,35 @@ export const LiveMap: React.FC<LiveMapProps> = ({ height = 'h-[540px]', focusLoc
 
         {focusLocation && <MapRecenter lat={focusLocation.lat} lng={focusLocation.lng} />}
 
-        {/* 50 Buses Markers */}
-        {buses.map((bus) => (
+        {/* Road Segment Health Polylines */}
+        {layerRoadHealth && roadSegments.map((seg) => {
+          const color = seg.healthScore < 60 ? '#EF4444' : (seg.healthScore < 75 ? '#F59E0B' : '#10B981');
+          return (
+            <Polyline
+              key={seg.segmentId}
+              positions={seg.coordinates}
+              pathOptions={{ color, weight: 6, opacity: 0.8 }}
+            >
+              <Popup>
+                <div className="p-2 text-slate-900 text-xs font-sans">
+                  <div className="font-bold border-b pb-1 mb-1">{seg.roadName}</div>
+                  <div><strong>Road Health Score:</strong> <span className="font-bold text-red-600">{seg.healthScore}/100</span></div>
+                  <div><strong>Potholes Count:</strong> {seg.potholesCount}</div>
+                  <div><strong>Reporting Buses:</strong> {seg.reportingBusesCount} Buses</div>
+                  <div><strong>Priority:</strong> {seg.maintenancePriority}</div>
+                </div>
+              </Popup>
+            </Polyline>
+          );
+        })}
+
+        {/* 260 Buses Markers (Filtered to display top active units) */}
+        {layerBusFleet && buses.slice(0, 50).map((bus) => (
           <Marker
             key={bus.id}
             position={[bus.lat, bus.lng]}
             icon={busIcon}
-            eventHandlers={{
-              click: () => selectBus(bus)
-            }}
+            eventHandlers={{ click: () => selectBus(bus) }}
           >
             <Popup className="custom-popup">
               <div className="p-2 min-w-[200px] text-slate-900 font-sans">
@@ -123,66 +176,57 @@ export const LiveMap: React.FC<LiveMapProps> = ({ height = 'h-[540px]', focusLoc
                 <div className="text-xs space-y-1">
                   <div><strong>Route:</strong> {bus.routeName}</div>
                   <div><strong>Speed:</strong> {bus.speed} km/h</div>
+                  <div><strong>Driver Safety Score:</strong> <span className="font-bold text-emerald-700">{bus.driverSafetyScore}/100</span></div>
                   <div><strong>Status:</strong> <span className="text-emerald-600 font-bold">{bus.status}</span></div>
-                  <div><strong>Bandwidth Saved:</strong> {bus.bandwidthSavedPercent}%</div>
                 </div>
-                <button
-                  onClick={() => selectBus(bus)}
-                  className="mt-2 w-full bg-blue-600 hover:bg-blue-700 text-white text-xs py-1 rounded font-medium transition"
-                >
-                  View Bus Camera & Telemetry
-                </button>
               </div>
             </Popup>
           </Marker>
         ))}
 
-        {/* Critical Incidents (Hit and Run) */}
+        {/* Multi-Bus Fused Events */}
+        {fusedEvents.map((fe) => (
+          <Marker
+            key={fe.id}
+            position={[fe.lat, fe.lng]}
+            icon={fusedIcon}
+            eventHandlers={{ click: () => selectFusedEvent(fe) }}
+          >
+            <Popup>
+              <div className="p-2 text-slate-900 text-xs font-sans min-w-[220px]">
+                <div className="font-bold text-red-700 border-b pb-1 mb-1">
+                  🤝 MULTI-BUS FUSED EVENT ({fe.status})
+                </div>
+                <div><strong>{fe.title}</strong></div>
+                <div>Location: {fe.locationName}</div>
+                <div><strong>Observations:</strong> {fe.observationsCount} across {fe.uniqueBusesCount} buses</div>
+                <div><strong>Confidence:</strong> <span className="font-bold text-emerald-700">{fe.confidence}%</span></div>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+
+        {/* Incidents (Hit & Run) */}
         {incidents.map((inc) => (
           <Marker
             key={inc.id}
             position={[inc.lat, inc.lng]}
             icon={criticalIncidentIcon}
-            eventHandlers={{
-              click: () => selectIncident(inc)
-            }}
-          >
-            <Popup>
-              <div className="p-2 min-w-[220px] text-slate-900 font-sans">
-                <div className="flex items-center justify-between border-b pb-1 mb-2">
-                  <span className="font-bold text-sm text-red-600">🚨 {inc.type}</span>
-                  <span className="text-[10px] bg-red-100 text-red-800 px-2 py-0.5 rounded font-mono">{inc.severity}</span>
-                </div>
-                <div className="text-xs space-y-1">
-                  <div><strong>Plate Extracted:</strong> <span className="font-mono bg-yellow-100 px-1 py-0.5 rounded font-bold text-red-700">{inc.ocrPlate}</span></div>
-                  <div><strong>Confidence:</strong> {inc.ocrConfidence}%</div>
-                  <div><strong>Location:</strong> {inc.locationName}</div>
-                  <div><strong>Detected By:</strong> {inc.busId}</div>
-                </div>
-              </div>
-            </Popup>
-          </Marker>
+            eventHandlers={{ click: () => selectIncident(inc) }}
+          />
         ))}
 
-        {/* Road Defects */}
-        {roadDefects.map((def) => (
+        {/* Defects */}
+        {layerRoadDefects && roadDefects.map((def) => (
           <Marker
             key={def.id}
             position={[def.lat, def.lng]}
             icon={defectIcon}
-          >
-            <Popup>
-              <div className="p-2 text-slate-900 text-xs font-sans">
-                <div className="font-bold text-amber-700">{def.type} ({def.severity})</div>
-                <div>{def.roadName}</div>
-                <div>Priority Score: {def.priorityScore}/100</div>
-              </div>
-            </Popup>
-          </Marker>
+          />
         ))}
 
-        {/* Traffic Hotspots */}
-        {trafficHotspots.map((hot) => (
+        {/* Congestion */}
+        {layerCongestion && trafficHotspots.map((hot) => (
           <Marker
             key={hot.id}
             position={[hot.lat, hot.lng]}
@@ -190,8 +234,8 @@ export const LiveMap: React.FC<LiveMapProps> = ({ height = 'h-[540px]', focusLoc
           />
         ))}
 
-        {/* Pedestrian Risk Zones */}
-        {pedestrianZones.map((ped) => (
+        {/* Pedestrians */}
+        {layerSafetyEvents && pedestrianZones.map((ped) => (
           <Marker
             key={ped.id}
             position={[ped.lat, ped.lng]}
@@ -199,7 +243,7 @@ export const LiveMap: React.FC<LiveMapProps> = ({ height = 'h-[540px]', focusLoc
           />
         ))}
 
-        {/* Hit & Run Pursuit Line */}
+        {/* Hit & Run Pursuit Vector */}
         {selectedIncident?.type === 'HIT_AND_RUN' && (
           <Polyline
             positions={pursuitPolyline}
