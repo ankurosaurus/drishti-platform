@@ -1,112 +1,124 @@
-import React, { useState } from 'react';
-import { ShieldCheck, Cpu, ArrowRight, Eye, BarChart3 } from 'lucide-react';
+import React from 'react';
 import { useDrishtiStore } from '../store/useDrishtiStore';
 
 export const LandingLogin: React.FC = () => {
-  const { login, setActiveTab } = useDrishtiStore();
-
-  const handleEnterDemo = () => {
-    login();
-    setActiveTab('command-center');
-  };
+  const { login } = useDrishtiStore();
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-white flex flex-col justify-between p-6 md:p-12 relative overflow-hidden font-sans selection:bg-[#C81B1C]">
+    <div className="relative min-h-screen bg-black text-white font-sans antialiased overflow-x-hidden selection:bg-blue-600 selection:text-white">
       
-      {/* Header Bar */}
-      <header className="relative z-10 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-[#C81B1C] rounded flex items-center justify-center font-bold text-white shadow-sm">
-            <Cpu className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <span className="font-semibold text-lg tracking-wider text-white">DRISHTI</span>
-            <span className="text-[11px] block text-slate-400 font-mono">Bharat Electronics Limited (BEL)</span>
-          </div>
-        </div>
+      {/* Background Video */}
+      <div className="fixed inset-0 z-0 overflow-hidden bg-black">
+        <video 
+          autoPlay 
+          loop 
+          muted 
+          playsInline 
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260818_072341_50851634-bbc3-4c33-9acc-7647d4db44aa.mp4" 
+          className="w-full h-full object-cover"
+        />
+      </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono bg-blue-950 text-blue-300 px-3 py-1 rounded border border-blue-800/40">
-            SIH 2026 PS ID 26124
-          </span>
-        </div>
-      </header>
-
-      {/* Hero Body */}
-      <main className="relative z-10 max-w-5xl my-auto py-12 space-y-8">
+      {/* Page Layout Container */}
+      <div className="relative z-10 grid grid-rows-[auto_1fr_auto] min-h-screen">
         
-        <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-red-950/80 border border-red-800/60 text-red-300 text-xs font-mono">
-            <ShieldCheck className="w-4 h-4 text-red-500" />
-            <span>AI-POWERED MOBILE URBAN INTELLIGENCE PLATFORM</span>
-          </div>
-
-          <h1 className="font-bold text-4xl sm:text-6xl text-white tracking-tight leading-tight">
-            Every Bus. Every Road.<br />
-            <span className="text-slate-300">
-              One Intelligent City.
+        {/* Header */}
+        <header className="grid grid-cols-[1fr_auto_1fr] items-center px-10 py-6">
+          <div className="flex items-center gap-2 font-semibold text-base tracking-tight justify-self-start text-white font-sans">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <g transform="rotate(-30 12 12)">
+                <circle cx="7.3" cy="3.2" r="1.45" />
+                <rect x="5.5" y="4.7" width="3.6" height="14.6" rx="1.8" />
+                <rect x="14.9" y="4.7" width="3.6" height="14.6" rx="1.8" />
+                <circle cx="16.7" cy="20.8" r="1.45" />
+              </g>
+            </svg>
+            <span>Vesper<span className="font-normal opacity-70">.ai</span></span>
+            <span className="text-[10px] font-mono bg-blue-950 text-blue-300 px-2 py-0.5 rounded border border-blue-800/40 ml-2">
+              BEL • DRISHTI
             </span>
-          </h1>
-
-          <p className="text-sm sm:text-base text-slate-400 max-w-2xl leading-relaxed">
-            Transforming public transport bus fleets into AI-powered mobile urban sensing units for real-time road defect detection, traffic density monitoring, pedestrian safety, and hit-and-run pursuit tracking.
-          </p>
-        </div>
-
-        {/* 3 Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-          <div className="bg-[#0F172A] border border-[#1E293B] p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-blue-400 font-semibold text-sm">
-              <Eye className="w-4 h-4" />
-              <span>SEE</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Onboard Edge AI computer vision scanning road conditions & traffic at 18 FPS.
-            </p>
           </div>
 
-          <div className="bg-[#0F172A] border border-[#1E293B] p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
-              <BarChart3 className="w-4 h-4" />
-              <span>UNDERSTAND</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Centralized GIS map analytics, congestion heatmaps, & priority maintenance matrices.
-            </p>
-          </div>
+          <nav className="hidden md:flex items-center gap-2 justify-self-center">
+            {['Benefits', 'How It Works', 'FAQs', 'Pricing'].map((item) => (
+              <span 
+                key={item} 
+                className="h-10 px-4 rounded-md border border-[#C6C6C6]/50 bg-gradient-to-r from-[#050505] via-[#2A2A2A] to-[#4A4A4A] text-slate-200 text-xs flex items-center justify-center cursor-pointer hover:border-slate-200 transition"
+              >
+                {item}
+              </span>
+            ))}
+          </nav>
 
-          <div className="bg-[#0F172A] border border-[#1E293B] p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-red-400 font-semibold text-sm">
-              <ShieldCheck className="w-4 h-4" />
-              <span>ACT</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Automated hit-and-run license plate OCR extraction & emergency intercept dispatch.
-            </p>
-          </div>
-        </div>
-
-        {/* One-Click Demo Access Button */}
-        <div className="pt-4 flex flex-wrap items-center gap-4">
           <button
-            onClick={handleEnterDemo}
-            className="bg-[#C81B1C] hover:bg-red-700 text-white font-semibold px-8 py-3.5 rounded-lg text-sm sm:text-base tracking-wide transition shadow-md flex items-center gap-3 group"
+            onClick={login}
+            className="justify-self-end h-10 px-5 rounded-md bg-gradient-to-b from-white via-slate-100 to-slate-300 text-slate-950 text-xs font-semibold hover:from-white hover:to-slate-100 transition shadow-lg"
           >
-            <span>ENTER DEMO COMMAND CENTER</span>
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition" />
+            Start for Free
           </button>
+        </header>
 
-          <span className="text-xs font-mono text-slate-400">
-            No API keys required • 100% Demo Safe
-          </span>
-        </div>
-      </main>
+        {/* Hero Copy */}
+        <main className="flex items-end justify-center px-6 pb-20 text-center">
+          <div className="max-w-[860px] w-full flex flex-col items-center space-y-5">
+            
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-gradient-to-r from-[#7D7D7D] via-[#2A2A2A] to-[#0A0A0A] text-slate-100 text-xs tracking-tight shadow">
+              <svg className="w-4 h-4 text-white filter drop-shadow-[0_0_3px_rgba(255,255,255,0.45)]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.6C12.55 2.6 12.88 3.15 13.08 4.7c.62 4.7 1.52 5.6 6.22 6.22 1.55.2 2.1.53 2.1 1.08s-.55.88-2.1 1.08c-4.7.62-5.6 1.52-6.22 6.22-.2 1.55-.53 2.1-1.08 2.1s-.88-.55-1.08-2.1c-.62-4.7-1.52-5.6-6.22-6.22C3.15 12.88 2.6 12.55 2.6 12s.55-.88 2.1-1.08c4.7-.62 5.6-1.52 6.22-6.22C11.12 3.15 11.45 2.6 12 2.6Z" />
+              </svg>
+              <span>Operational AI Infrastructure</span>
+            </div>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-[#1E293B] pt-4 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono">
-        <div>Bharat Electronics Limited (BEL) • Urban Intelligence Platform</div>
-        <div>Smart India Hackathon 2026 (PS ID 26124)</div>
-      </footer>
+            {/* H1 */}
+            <h1 className="text-4xl md:text-6xl font-medium tracking-tight text-white leading-tight font-sans">
+              Train <em className="font-serif italic font-normal text-slate-400">AI agents</em> on your
+              <br />
+              workflows in minutes.
+            </h1>
+
+            {/* Lede */}
+            <p className="max-w-[470px] text-slate-400 text-sm md:text-base font-normal leading-relaxed">
+              Deploy adaptive AI agents that learn, execute, and scale operational tasks across your business.
+            </p>
+
+            {/* Hero Actions */}
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                onClick={login}
+                className="h-11 px-6 rounded-md bg-gradient-to-b from-white via-slate-100 to-slate-300 text-slate-950 text-xs font-semibold hover:from-white hover:to-slate-100 transition shadow-xl"
+              >
+                Start for Free
+              </button>
+
+              <button
+                onClick={login}
+                className="h-11 px-6 rounded-md border border-[#C6C6C6]/50 bg-black/50 backdrop-blur-md text-white text-xs font-medium hover:border-slate-300 transition shadow-lg"
+              >
+                See it in action
+              </button>
+            </div>
+          </div>
+        </main>
+
+        {/* Stats Footer */}
+        <footer className="flex flex-wrap items-center justify-between gap-6 px-16 py-8 text-xs text-slate-300">
+          <div className="flex items-center gap-3 font-mono">
+            <span className="w-5 h-5 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-white">⚙️</span>
+            <span>4.2M+ workflows automated</span>
+          </div>
+
+          <div className="flex items-center gap-3 font-mono">
+            <span className="w-5 h-5 rounded bg-white text-slate-950 flex items-center justify-center font-bold">↓</span>
+            <span>92% reduction in manual operations</span>
+          </div>
+
+          <div className="flex items-center gap-3 font-mono">
+            <span className="w-8 h-5 rounded bg-orange-600 text-white flex items-center justify-center font-bold text-[10px]">180+</span>
+            <span>180+ operational teams onboarded</span>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 };
