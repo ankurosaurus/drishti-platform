@@ -4,7 +4,7 @@ import { INITIAL_BUSES, INITIAL_INCIDENTS, INITIAL_ROAD_DEFECTS, INITIAL_TRAFFIC
 
 interface DrishtiState {
   // Navigation & User
-  activeTab: string; // 'command-center' | 'live-fleet' | 'edge-ai' | 'road-intel' | 'traffic-intel' | 'pedestrian-safety' | 'analytics' | 'reports' | 'alerts' | 'system-health';
+  activeTab: string;
   userRole: 'ADMIN' | 'TRAFFIC_AUTHORITY' | 'FLEET_OPERATOR' | 'INSPECTOR';
   isLoggedIn: boolean;
 
@@ -82,7 +82,7 @@ export const useDrishtiStore = create<DrishtiState>((set, get) => ({
       busId: 'BUS-042',
       routeId: '14A',
       severity: 'CRITICAL',
-      evidenceImage: '/assets/models/bus_model.jpg'
+      evidenceImage: './assets/models/bus_model.jpg'
     },
     {
       id: 'DET-9902',
@@ -151,7 +151,6 @@ export const useDrishtiStore = create<DrishtiState>((set, get) => ({
 
     const delta = 0.0003 * simulationSpeed;
     const updatedBuses = buses.map((b, idx) => {
-      // Simulate subtle realistic route movement
       const angle = (idx * 20 + Date.now() / 1000) % 360;
       const rad = (angle * Math.PI) / 180;
       const newLat = b.lat + Math.sin(rad) * delta;
@@ -186,7 +185,7 @@ export const useDrishtiStore = create<DrishtiState>((set, get) => ({
       ocrPlate: 'RJ14 AB 7281',
       ocrConfidence: 94.6,
       offendingVehicleModel: 'Red Dodge Challenger / Muscle Coupe',
-      evidenceImage: '/assets/models/car_model.jpg',
+      evidenceImage: './assets/models/car_model.jpg',
       description: 'Vehicle collided with pedestrian crossing barrier at high speed and fled northbound along MI Road toward Ajmer Gate.'
     };
 
@@ -212,7 +211,7 @@ export const useDrishtiStore = create<DrishtiState>((set, get) => ({
       busId: 'BUS-042',
       routeId: '14A',
       severity: 'CRITICAL',
-      evidenceImage: '/assets/models/car_model.jpg',
+      evidenceImage: './assets/models/car_model.jpg',
       metadata: {
         licensePlate: 'RJ14 AB 7281',
         ocrConfidence: 94.6,

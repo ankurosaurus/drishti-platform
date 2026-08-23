@@ -14,7 +14,6 @@ export const INITIAL_BUSES: Bus[] = Array.from({ length: 50 }).map((_, i) => {
   const busNum = (i + 1).toString().padStart(3, '0');
   const route = MOCK_ROUTES[i % MOCK_ROUTES.length];
   
-  // Base offset around Jaipur
   const latOffset = (Math.sin(i * 1.5) * 0.045) + ((i % 5) * 0.008);
   const lngOffset = (Math.cos(i * 1.5) * 0.045) + ((i % 4) * 0.008);
 
@@ -188,7 +187,7 @@ export const INITIAL_PEDESTRIAN_ZONES: PedestrianRiskZone[] = [
   }
 ];
 
-// Seeded Incidents
+// Seeded Incidents (using relative ./assets/models/ path)
 export const INITIAL_INCIDENTS: Incident[] = [
   {
     id: 'INC-2026-881',
@@ -205,7 +204,7 @@ export const INITIAL_INCIDENTS: Incident[] = [
     ocrPlate: 'RJ14 AB 7281',
     ocrConfidence: 94.6,
     offendingVehicleModel: 'Red Dodge Challenger / Muscle Sedan',
-    evidenceImage: '/assets/models/car_model.jpg',
+    evidenceImage: './assets/models/car_model.jpg',
     description: 'Vehicle collided with roadside barrier at high speed and fled northbound along MI Road toward Ajmer Gate.'
   },
   {
@@ -223,7 +222,7 @@ export const INITIAL_INCIDENTS: Incident[] = [
     ocrPlate: 'RJ45 CD 1042',
     ocrConfidence: 91.2,
     offendingVehicleModel: 'White SUV',
-    evidenceImage: '/assets/models/car_model.jpg',
+    evidenceImage: './assets/models/car_model.jpg',
     description: 'Vehicle dangerously cut across public bus lane forcing sudden braking.'
   }
 ];

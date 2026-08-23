@@ -80,7 +80,7 @@ export const initSimulationEngine = () => {
       busId: randomBus?.id || 'BUS-042',
       routeId: randomBus?.routeNumber || '14A',
       severity: randomScenario.severity,
-      evidenceImage: '/assets/models/bus_model.jpg'
+      evidenceImage: './assets/models/bus_model.jpg'
     };
 
     useDrishtiStore.setState((state) => ({
