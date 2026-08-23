@@ -1,4 +1,5 @@
 import { Bus, Detection, Incident, RoadDefect, TrafficHotspot, PedestrianRiskZone, SystemAlert, SystemHealthMetrics } from '../types';
+import { carModelImg, busModelImg } from '../assets/images';
 
 // Jaipur Center: 26.9124, 75.7873
 export const MOCK_ROUTES = [
@@ -187,7 +188,7 @@ export const INITIAL_PEDESTRIAN_ZONES: PedestrianRiskZone[] = [
   }
 ];
 
-// Seeded Incidents (using relative ./assets/models/ path)
+// Seeded Incidents (using imported carModelImg)
 export const INITIAL_INCIDENTS: Incident[] = [
   {
     id: 'INC-2026-881',
@@ -204,7 +205,7 @@ export const INITIAL_INCIDENTS: Incident[] = [
     ocrPlate: 'RJ14 AB 7281',
     ocrConfidence: 94.6,
     offendingVehicleModel: 'Red Dodge Challenger / Muscle Sedan',
-    evidenceImage: './assets/models/car_model.jpg',
+    evidenceImage: carModelImg,
     description: 'Vehicle collided with roadside barrier at high speed and fled northbound along MI Road toward Ajmer Gate.'
   },
   {
@@ -222,7 +223,7 @@ export const INITIAL_INCIDENTS: Incident[] = [
     ocrPlate: 'RJ45 CD 1042',
     ocrConfidence: 91.2,
     offendingVehicleModel: 'White SUV',
-    evidenceImage: './assets/models/car_model.jpg',
+    evidenceImage: carModelImg,
     description: 'Vehicle dangerously cut across public bus lane forcing sudden braking.'
   }
 ];

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Bus as BusIcon, Activity, BatteryCharging, Wifi, Camera, ShieldCheck, ChevronRight, Search, X } from 'lucide-react';
 import { useDrishtiStore } from '../store/useDrishtiStore';
 import { Bus } from '../types';
+import { busModelImg } from '../assets/images';
 
 export const LiveFleet: React.FC = () => {
   const { buses, selectedBus, selectBus, setActiveTab } = useDrishtiStore();
@@ -131,7 +132,7 @@ export const LiveFleet: React.FC = () => {
             </div>
 
             <div className="relative rounded-lg overflow-hidden border border-[#1E293B] bg-black">
-              <img src="./assets/models/bus_model.jpg" alt="Bus Camera" className="w-full h-48 object-cover" />
+              <img src={busModelImg} alt="Bus Camera" className="w-full h-48 object-cover" />
               <div className="absolute top-2 left-2 bg-black/80 px-2 py-1 rounded text-[10px] font-mono text-emerald-400">
                 LIVE BUS CAMERA SCAN • 18 FPS
               </div>

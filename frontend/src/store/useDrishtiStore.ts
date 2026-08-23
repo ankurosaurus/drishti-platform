@@ -1,14 +1,13 @@
 import { create } from 'zustand';
 import { Bus, Detection, Incident, RoadDefect, TrafficHotspot, PedestrianRiskZone, SystemAlert, SeverityLevel } from '../types';
 import { INITIAL_BUSES, INITIAL_INCIDENTS, INITIAL_ROAD_DEFECTS, INITIAL_TRAFFIC_HOTSPOTS, INITIAL_PEDESTRIAN_ZONES, INITIAL_ALERTS } from '../data/mockData';
+import { carModelImg, busModelImg } from '../assets/images';
 
 interface DrishtiState {
-  // Navigation & User
   activeTab: string;
   userRole: 'ADMIN' | 'TRAFFIC_AUTHORITY' | 'FLEET_OPERATOR' | 'INSPECTOR';
   isLoggedIn: boolean;
 
-  // Telemetry & State
   buses: Bus[];
   selectedBus: Bus | null;
   detections: Detection[];
@@ -19,25 +18,21 @@ interface DrishtiState {
   pedestrianZones: PedestrianRiskZone[];
   alerts: SystemAlert[];
 
-  // Simulation Controls
   isSimulating: boolean;
   simulationSpeed: 1 | 2 | 5;
   totalEventsToday: number;
   bandwidthSavedPercent: number;
   totalDataProcessedGB: number;
 
-  // Demo Modes
   isHitAndRunActive: boolean;
   isJudgeDemoActive: boolean;
   judgeDemoStepIndex: number;
   judgeDemoProgressPercent: number;
 
-  // Search & Filter
   searchQuery: string;
   filterSeverity: SeverityLevel | 'ALL';
   filterType: string;
 
-  // Actions
   setActiveTab: (tab: string) => void;
   login: () => void;
   logout: () => void;
@@ -47,14 +42,12 @@ interface DrishtiState {
   setFilterSeverity: (severity: SeverityLevel | 'ALL') => void;
   setFilterType: (type: string) => void;
   
-  // Simulation Actions
   startSimulation: () => void;
   pauseSimulation: () => void;
   resetSimulation: () => void;
   setSimulationSpeed: (speed: 1 | 2 | 5) => void;
   updateBusPositions: () => void;
 
-  // Special Demo Triggers
   triggerHitAndRunDemo: () => void;
   startJudgeDemo: () => void;
   stopJudgeDemo: () => void;
@@ -69,7 +62,7 @@ export const useDrishtiStore = create<DrishtiState>((set, get) => ({
   isLoggedIn: true,
 
   buses: INITIAL_BUSES,
-  selectedBus: INITIAL_BUSES[41] || INITIAL_BUSES[0], // BUS-042 default
+  selectedBus: INITIAL_BUSES[41] || INITIAL_BUSES[0],
   detections: [
     {
       id: 'DET-9901',
@@ -82,7 +75,7 @@ export const useDrishtiStore = create<DrishtiState>((set, get) => ({
       busId: 'BUS-042',
       routeId: '14A',
       severity: 'CRITICAL',
-      evidenceImage: './assets/models/bus_model.jpg'
+      evidenceImage: busModelImg
     },
     {
       id: 'DET-9902',
@@ -185,7 +178,7 @@ export const useDrishtiStore = create<DrishtiState>((set, get) => ({
       ocrPlate: 'RJ14 AB 7281',
       ocrConfidence: 94.6,
       offendingVehicleModel: 'Red Dodge Challenger / Muscle Coupe',
-      evidenceImage: './assets/models/car_model.jpg',
+      evidenceImage: carModelImg,
       description: 'Vehicle collided with pedestrian crossing barrier at high speed and fled northbound along MI Road toward Ajmer Gate.'
     };
 
@@ -211,7 +204,7 @@ export const useDrishtiStore = create<DrishtiState>((set, get) => ({
       busId: 'BUS-042',
       routeId: '14A',
       severity: 'CRITICAL',
-      evidenceImage: './assets/models/car_model.jpg',
+      evidenceImage: carModelImg,
       metadata: {
         licensePlate: 'RJ14 AB 7281',
         ocrConfidence: 94.6,

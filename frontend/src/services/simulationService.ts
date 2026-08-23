@@ -1,5 +1,6 @@
 import { useDrishtiStore } from '../store/useDrishtiStore';
 import { Detection, DetectionType, SeverityLevel } from '../types';
+import { busModelImg } from '../assets/images';
 
 let timerId: ReturnType<typeof setInterval> | null = null;
 let eventTimerId: ReturnType<typeof setInterval> | null = null;
@@ -80,7 +81,7 @@ export const initSimulationEngine = () => {
       busId: randomBus?.id || 'BUS-042',
       routeId: randomBus?.routeNumber || '14A',
       severity: randomScenario.severity,
-      evidenceImage: './assets/models/bus_model.jpg'
+      evidenceImage: busModelImg
     };
 
     useDrishtiStore.setState((state) => ({

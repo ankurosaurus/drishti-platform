@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Camera, Cpu, Zap, WifiOff, ShieldCheck, Crosshair, ArrowRight, Eye, RefreshCw } from 'lucide-react';
 import { useDrishtiStore } from '../store/useDrishtiStore';
+import { carModelImg, busModelImg } from '../assets/images';
 
 export const EdgeAIVision: React.FC = () => {
   const { buses, selectedBus, selectBus, triggerHitAndRunDemo } = useDrishtiStore();
@@ -57,7 +58,7 @@ export const EdgeAIVision: React.FC = () => {
             
             {/* Camera Frame Image */}
             <img 
-              src={activeBusId === 'BUS-042' ? './assets/models/car_model.jpg' : './assets/models/bus_model.jpg'} 
+              src={activeBusId === 'BUS-042' ? carModelImg : busModelImg} 
               alt="Live Edge Camera Feed" 
               className="w-full h-[480px] object-cover"
             />

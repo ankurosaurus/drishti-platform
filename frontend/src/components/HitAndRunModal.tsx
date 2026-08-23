@@ -1,6 +1,7 @@
 import React from 'react';
-import { ShieldAlert, CheckCircle, Crosshair, Camera, MapPin, Clock, Cpu, X } from 'lucide-react';
+import { ShieldAlert, CheckCircle, Camera, MapPin, Clock, Cpu, X } from 'lucide-react';
 import { useDrishtiStore } from '../store/useDrishtiStore';
+import { carModelImg } from '../assets/images';
 
 export const HitAndRunModal: React.FC = () => {
   const { selectedIncident, selectIncident, resolveIncident, setActiveTab } = useDrishtiStore();
@@ -46,7 +47,7 @@ export const HitAndRunModal: React.FC = () => {
           <div className="space-y-3">
             <div className="relative rounded-lg overflow-hidden border border-red-500/40 bg-black">
               <img 
-                src="/assets/models/car_model.jpg" 
+                src={selectedIncident.evidenceImage || carModelImg} 
                 alt="Offending Vehicle Evidence" 
                 className="w-full h-56 object-cover"
               />
